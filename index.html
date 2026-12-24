@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a0512">
+  <meta name="apple-mobile-web-app-title" content="Для Сони">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
+  <title>Для Сони</title>
+  <style>
+    :root {
+      --bg1: #5a1238;
+      --bg2: #1a0512;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, var(--bg1), var(--bg2) 75%);
+      color: #ffe3ec;
+      font-family: Georgia, 'Times New Roman', serif;
+      text-align: center;
+      user-select: none;
+    }
+
+    .app {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+    }
+
+    .screen {
+      position: absolute;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      opacity: 0;
+      transform: translateY(40px) scale(0.94);
+      pointer-events: none;
+      transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    h1 {
+      font-size: clamp(30px, 8.5vw, 44px);
+      font-weight: normal;
+      margin-bottom: 32px;
+      line-height: 1.3;
+    }
+
+    h2 {
+      font-size: clamp(23px, 6.8vw, 32px);
+      font-weight: normal;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .subtitle {
+      font-size: 17px;
+      opacity: 0.88;
+      margin: 12px 0 28px;
+      line-height: 1.5;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    button {
+      font: inherit;
+      font-size: 19px;
+      padding: 16px 32px;
+      border: none;
+      border-radius: 60px;
+      background: linear-gradient(135deg, #ff3d7a, #ff2d6f);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 45, 111, 0.4);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, #ff85ad, #ff4d88);
+    }
+
+    #heart-wrap {
+      animation: softBeat 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 0 28px rgba(255, 45, 111, 0.55));
+      margin: 10px 0 14px;
+      cursor: pointer;
+    }
+
+    svg {
+      width: min(86vw, 340px);
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    #final-text {
+      font-size: 17.5px;
+      line-height: 1.7;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 1.15s ease;
+      margin-top: 18px;
+    }
+
+    #final-text.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fly {
+      position: fixed;
+      bottom: -50px;
+      font-size: 28px;
+      pointer-events: none;
+      animation: floatUp 6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      filter: drop-shadow(0 0 10px rgba(255, 120, 160, 0.55));
+      z-index: 100;
+    }
+
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 140, 180, 0.35), transparent 70%);
+      animation: floatParticle 15s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    /* Кнопка музыки */
+    #music-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffe3ec;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 200;
+      backdrop-filter: blur(6px);
+      transition: all 0.3s ease;
+    }
+
+    #music-btn:active {
+      transform: scale(0.9);
+    }
+
+    @keyframes softBeat {
+      0%, 100% { transform: scale(1); }
+      20% { transform: scale(1.045); }
+      40% { transform: scale(1); }
+      60% { transform: scale(1.03); }
+      80% { transform: scale(1); }
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.4);
+        opacity: 0;
+      }
+      15% { opacity: 1; }
+      100% {
+        transform: translateY(-125vh) rotate(var(--rot)) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatParticle {
+      0%, 100% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      20% { opacity: 0.5; }
+      80% { opacity: 0.3; }
+      100% {
+        transform: translateY(-120vh) translateX(var(--x));
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Кнопка музыки -->
+  <div id="music-btn" onclick="toggleMusic()">🔊</div>
+
+  <!-- Фоновая музыка (очень тихая) -->
+  <audio id="bgMusic" loop preload="auto">
+    <!-- Сюда можно вставить свою ссылку на мягкую музыку -->
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="app">
+
+    <!-- Экран 1 -->
+    <div class="screen active" id="screen1">
+      <h1>Ты меня любишь?</h1>
+      <div class="buttons">
+        <button onclick="choose('da')">Да</button>
+        <button class="secondary" onclick="choose('konechno')">Конечно</button>
+      </div>
+    </div>
+
+    <!-- Экран 2 -->
+    <div class="screen" id="screen2">
+      <h2 id="reaction-title"></h2>
+      <p class="subtitle" id="reaction-text"></p>
+      <button onclick="goTo(3)">Смотри дальше 💌</button>
+    </div>
+
+    <!-- Экран 3 -->
+    <div class="screen" id="screen3">
+      <h2 style="margin-bottom: 6px;">Соня,</h2>
+      <div id="heart-wrap" onclick="showLove()">
+        <svg id="heart" viewBox="0 0 400 370"></svg>
+      </div>
+      <p style="font-size:15px; opacity:0.75;">Нажми на сердце ❤️</p>
+      <div id="final-text">
+        С тобой даже обычный день<br>становится особенным.<br><br>
+        Мне дорого, как ты улыбаешься,<br>
+        и рядом с тобой тепло и спокойно.<br><br>
+        <b style="font-size:20px;">Я тебя очень-очень люблю ❤️</b>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  const music = document.getElementById('bgMusic');
+  music.volume = 0.28; // очень тихо и нежно
+  let musicStarted = false;
+  let isMuted = false;
+
+  function startMusic() {
+    if (!musicStarted) {
+      music.play().catch(() => {});
+      musicStarted = true;
+    }
+  }
+
+  function toggleMusic() {
+    if (!musicStarted) {
+      startMusic();
+      return;
+    }
+    if (isMuted) {
+      music.volume = 0.28;
+      document.getElementById('music-btn').textContent = '🔊';
+      isMuted = false;
+    } else {
+      music.volume = 0;
+      document.getElementById('music-btn').textContent = '🔇';
+      isMuted = true;
+    }
+  }
+
+  function choose(type) {
+    startMusic(); // запускаем музыку при первом нажатии
+
+    const title = document.getElementById('reaction-title');
+    const text = document.getElementById('reaction-text');
+
+    if (type === 'da') {
+      title.innerHTML = 'Правда? 🥹';
+      text.innerHTML = 'Тогда я тоже тебя очень люблю...<br>Даже больше, чем ты думаешь';
+    } else {
+      title.innerHTML = 'Я тебя тоже<br>очень люблю 💕';
+      text.innerHTML = 'Ты моё самое тёплое место в этом мире';
+    }
+
+    goTo(2);
+  }
+
+  function goTo(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    setTimeout(() => {
+      document.getElementById('screen' + n).classList.add('active');
+    }, 40);
+  }
+
+  // Сердце
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('heart');
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+  const clip = el('clipPath', {id:'c'}, el('defs', {}, svg));
+  el('path', {d:'M200 362C70 270 8 200 8 115C8 52 55 8 112 8C152 8 184 30 200 66C216 30 248 8 288 8C345 8 392 52 392 115C392 200 330 270 200 362Z'}, clip);
+  const g = el('g', {'clip-path':'url(#c)','font-size':'13','font-weight':'bold'}, svg);
+  const colors = ['#ff4d88','#ff85ad','#ff2d6f','#ffc2d6'];
+  for (let i = 0; i < 26; i++) {
+    const t = el('text', {x:-(i*37%90), y:18+i*14, fill:colors[i%4]}, g);
+    t.textContent = 'я тебя люблю ♥ '.repeat(7);
+  }
+
+  // Частицы
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 40 + Math.random() * 90;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.bottom = -size + 'px';
+    p.style.setProperty('--x', (Math.random()*80-40)+'px');
+    p.style.animationDelay = Math.random()*14 + 's';
+    p.style.animationDuration = 12 + Math.random()*8 + 's';
+    document.body.appendChild(p);
+  }
+
+  // Сердечки
+  let shown = false;
+  function showLove() {
+    if (shown) return;
+    shown = true;
+    document.getElementById('final-text').classList.add('show');
+    for (let i = 0; i < 34; i++) {
+      setTimeout(() => {
+        const h = document.createElement('span');
+        h.className = 'fly';
+        h.textContent = ['❤️','💖','💕','💗','🌸','✨','💞'][Math.floor(Math.random()*7)];
+        h.style.left = 4 + Math.random()*92 + 'vw';
+        h.style.fontSize = 22 + Math.random()*24 + 'px';
+        h.style.setProperty('--rot', (Math.random()*70-35)+'deg');
+        h.style.animationDuration = 5 + Math.random()*2.5 + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 8000);
+      }, i * 60);
+    }
+  }
+</script>
+</body>
+</html>
